@@ -34,3 +34,8 @@
 }
 .step .prose > .is-new { animation: para-drop .52s cubic-bezier(.2,.7,.3,1) both; }
 @media (prefers-reduced-motion: reduce) { .step .prose > .is-new { animation: none; } }
+
+/* A stage's header (#323): the switch makes the HUD too wide to sit beside
+   the title on a phone, so the row wraps and the HUD goes under it. */
+.stage-play .quiz-head { flex-wrap: wrap; }
+.stage-play .quiz-head > div:first-child { flex: 1 1 14rem; min-width: 0; }
