@@ -1796,11 +1796,32 @@ courses:
     course_count: "An account may have at most {max} courses. Delete a course you no longer need to make another."
     deleted_notice: Course deleted.
     copy_tip: "Create a copy of this course."
+    download_tip: "Download this course as one file."
     copy_title: "Copy of {title}"
     copy_not_ready: "A course can be copied once it has been written."
     copy_too_big: "This course is too big to copy: a course may take at most {max}."
     copy_no_room: "There is no room for a copy: all of an account's courses together may take at most {max}. Delete a course you no longer need."
     dev_reset: Dev user reset.
+  import:
+    title: "Add a course from a file"
+    lead: "Choose a course file: the one file a course's download makes, on this server or another. It may be up to {max}. It becomes a new course of your own; no progress comes with it."
+    file: "Course file"
+    button: "Add the course"
+    added: "Added from a file."
+    empty: "Choose a file first."
+    no_file: "No file arrived. Choose a file and try again."
+    cut_off: "The file did not arrive whole. Try again."
+    too_big: "That file is larger than {max}."
+    not_course_file: "That is not a course file."
+    not_json: "That is not a course file. {why}"
+    no_version: "That is not a course file: it has no \"version\"."
+    version: "This file was made by a newer version of the app (file version \"{version}\"; this server reads \"{known}\"). Update this server, then add the file again."
+    not_a_file: "'{path}' in the file is neither a lesson nor a picture."
+    duplicate: "The file holds '{path}' twice."
+    course_too_big: "The course in this file is too big: a course may take at most {max}."
+    no_room: "There is no room for this course: all of an account's courses together may take at most {max}. Delete a course you no longer need."
+    no_manifest: "That course file has no course.json."
+    not_loaded: "The course was not added. It does not load: {why}"
   editor:
     title: "Edit: {title}"
     crumb_courses: Courses

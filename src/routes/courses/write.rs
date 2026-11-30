@@ -44,6 +44,12 @@ pub(crate) fn course_write_refused(state: &AppState, user_id: i64) -> Option<Pro
     )
 }
 
+/// `check_file`'s refusal of a file over `MAX_FILE_BYTES`, for a caller that
+/// knows a file is too large before it holds its text (the import, #252).
+pub(crate) fn file_too_large(path: &str) -> String {
+    Problem::refused(crate::t1("courses.file.too_large", "kb", courses::MAX_FILE_BYTES / 1024)).file(path).hint(crate::t("courses.file.too_large_hint")).text
+}
+
 /// A file as the file page, the upload and the MCP tools take it, before the
 /// course rules (which `courses::check` asks of the whole course): an
 /// allowed path (`courses::valid_path`: no `..`, no leading slash, only
@@ -56,8 +62,7 @@ pub(crate) fn check_file(path: &str, content: &str) -> Result<(), String> {
         return Err(p.text);
     }
     if content.len() > courses::MAX_FILE_BYTES {
-        let p = Problem::refused(crate::t1("courses.file.too_large", "kb", courses::MAX_FILE_BYTES / 1024)).file(path).hint(crate::t("courses.file.too_large_hint"));
-        return Err(p.text);
+        return Err(file_too_large(path));
     }
     if crate::content::is_picture_path(path) {
         let head = content.trim_start();

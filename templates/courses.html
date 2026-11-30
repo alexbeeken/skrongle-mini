@@ -141,7 +141,7 @@
 
 {# Only for an account that may make a course (the Create courses permission, #143). #}
 {% if can_create %}
-<section data-testid="courses-make-section" style="--n: 1">
+<section data-testid="courses-make-section" style="--n: 2">
   <h2 data-testid="courses-make">{{ crate::t("courses.picker.make_heading") }}</h2>
   <div class="course-grid">
     <article class="course-card">
@@ -151,6 +151,20 @@
         <p class="small">{% if let Some(u) = user %}{% if u.ai_courses() %}{{ crate::t1("courses.picker.create_ai_html", "url", crate::url("/docs/course-format"))|safe }}{% else %}{{ crate::t1("courses.picker.create_ai_off_html", "url", crate::url("/docs/course-format"))|safe }}{% endif %}{% endif %} {{ crate::t("courses.picker.create_private") }}</p>
       </div>
       <div class="course-actions"><form method="post" action="{{ crate::base_path() }}/courses/new" class="inline" data-testid="courses-create-form"><button type="submit" class="btn" data-testid="courses-create">{{ crate::t("courses.picker.create_button") }}</button></form></div>
+    </article>
+    {# A course arrives as a file: the one a course's download makes, here or on another server (#252). A plain multipart form, so it works without script. #}
+    <article class="course-card" data-testid="courses-import">
+      <div class="course-icon">📥</div>
+      <div class="course-body">
+        <h3>{{ crate::t("courses.import.title") }}</h3>
+        <p class="small">{{ crate::t1("courses.import.lead", "max", crate::courses::megabytes(crate::routes::courses::MAX_IMPORT_BYTES)) }}</p>
+      </div>
+      <div class="course-actions">
+        <form method="post" action="{{ crate::base_path() }}/courses/import" enctype="multipart/form-data" style="display: flex; flex-wrap: wrap; gap: .5rem; align-items: center" data-testid="courses-import-form">
+          <label class="small">{{ crate::t("courses.import.file") }} <input type="file" name="file" accept=".json,application/json" required style="max-width: 100%" data-testid="courses-import-file"></label>
+          <button type="submit" class="btn" data-testid="courses-import-button">{{ crate::t("courses.import.button") }}</button>
+        </form>
+      </div>
     </article>
   </div>
 </section>

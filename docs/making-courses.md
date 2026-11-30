@@ -45,7 +45,8 @@ to have AI write the course, or close it to write the course yourself.
 The **Undo** and **Redo** icons under the table take back the last stretch
 of editing (or the last AI change) and put it back, up to ten steps.
 **Download all files**, at the bottom of the page, exports the course as one
-JSON file.
+JSON file. The download icon in a course's settings (the gear on **Courses**)
+gives the same file, for built-in courses too.
 
 The format: [How a course is built](course-structure), and every field in the
 [course format](course-format).
@@ -156,6 +157,30 @@ owner or a superuser sets on Manage Users. Without it there is no *Share* button
 the course already has links: then the dialog still lists them and you can
 remove them, but not make new ones. Opening someone's link needs no
 permission.
+
+## Move a course to another server
+
+A course travels as one file. On the server that has it, download the
+course from its page: you get one `.json` file with every file of the
+course in it. Carry it over however you like (a USB stick, a message to
+yourself). On the other server, go to **Courses**, and under *Make your
+own* use **Add a course from a file**: choose the file and press *Add the
+course*.
+
+- It always makes a new course of your own, with the file's title. It never
+  replaces or updates a course you already have; adding the same file twice
+  gives you two.
+- No progress goes along. The file holds the course and nothing else: no
+  account, no settings, nobody's answers.
+- The file may be up to 25 MB, and the course in it has to fit the limits
+  of the server it arrives on.
+- The whole course is checked as a save checks it. If it would not load,
+  nothing is made and the page says why.
+- A file from a newer version of the app is refused; update the server
+  first.
+
+You need the **Create courses** permission. The two courses are not linked
+afterwards: a change on one server does not reach the other.
 
 ## Fixing validation errors
 

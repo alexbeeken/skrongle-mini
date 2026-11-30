@@ -1591,8 +1591,8 @@ dialog.modal.cs-form { width: min(660px, calc(100vw - 2rem)); max-width: none; p
 .cs-course { margin: .1rem 0 0; color: var(--muted); font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cs-tools { display: flex; gap: .4rem; flex: none; align-self: flex-start; }
 .cs-tools .modal-copy { margin: 0; }
-/* "Copy and translate to…" (#630) leads the row: translate, pencil, copy, X. */
-.cs-tools .modal-translate { order: -1; }
+/* "Copy and translate to…" (#630) leads the row, then Download (#330): translate, download, pencil, copy, X. */
+.cs-tools .modal-translate, .cs-tools .modal-download { order: -1; }
 .cs-tools .icon-btn[data-tip]:hover::after, .cs-tools .icon-btn[data-tip]:focus-visible::after { left: auto; right: 0; transform: none; }
 .cs-rows { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 1.25rem; row-gap: 1.1rem; padding: 1.2rem 1.4rem .3rem; }
 .cs-row { display: contents; }

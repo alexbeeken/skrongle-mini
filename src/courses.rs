@@ -213,7 +213,7 @@ fn rebuild(dir: &Path, id: &str, rebuilds: &AtomicUsize, hook: Option<&BuildHook
 /// async worker (a course build is up to 2 s on the Pi; the Tokio blocking
 /// pool has two threads and is `Db::call`'s). `None` when the thread could
 /// not start or `f` panicked.
-async fn off_worker<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
+pub(crate) async fn off_worker<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
     let (tx, rx) = tokio::sync::oneshot::channel();
     let spawned = std::thread::Builder::new().name("course-build".into()).spawn(move || {
         let _ = tx.send(f());

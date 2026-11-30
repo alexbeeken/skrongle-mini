@@ -4,6 +4,18 @@ What changed in each release, for the person running the server. Newest
 first. Each release's GitHub notes are its section here. How version
 numbers work is in the README, "Versions".
 
+## Unreleased
+
+- **A course can move to another server as a file.** *Download* is now in
+  the settings of every course you can copy, built-in ones too, and gives one
+  JSON file with the course's lessons and nothing else: no progress, no
+  account. *Courses → Add a course from a file* on the other server takes
+  that file (up to 25 MB) and makes a new course of your own from it. The
+  file is checked as a save in the editor is; if the course would not load,
+  nothing is made and the page says why.
+- A course that is still being written, or whose writing stopped half way,
+  no longer downloads; the course list says so.
+
 ## 0.6.0 (2026-11-30)
 
 A course home that says what to do next, three clearer names and one bar at the top.

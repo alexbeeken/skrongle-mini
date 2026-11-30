@@ -818,3 +818,122 @@ fn making_a_course_needs_the_create_courses_permission() {
     assert_eq!(count(), 5);
     assert!(get("/courses", &root_c).1.contains(r#"data-testid="courses-create""#));
 }
+
+/// Download (`GET /courses/{id}/export.json`, #330) answers for a built-in
+/// course and for one's own, with or without the Create courses permission:
+/// one object, `"version": "1.0"` first, then every file by its path. Another
+/// account's course is not found, shared with the account or not; a course
+/// still being written goes back to the course list with Copy's notice; one
+/// that merely does not load still downloads. The settings dialog offers it
+/// where a course can be copied, to an account that may not copy too.
+#[test]
+fn a_course_that_can_be_copied_downloads_as_one_file() {
+    let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build().unwrap();
+    let mine = "mine-abc123";
+    let (state, base, ann_c) = course_site(&rt, mine, "en");
+    // Bob: no permissions at all, Spanish open, and Ann's second course shared with him by a link.
+    let theirs = "theirs-abc123";
+    let bob = state.db.with(|c| crate::auth::create_user(c, "bob@example.org", "x")).unwrap();
+    let bob_c = format!("sid={}", state.db.with(|c| crate::auth::create_session(c, bob)).unwrap());
+    state
+        .db
+        .with(|c| {
+            let ann: i64 = c.query_row("SELECT owner_id FROM courses WHERE id = ?1", [mine], |r| r.get(0))?;
+            courses::create_course(c, ann, theirs, "Shared", &courses::starter_files(theirs, "Shared"))?;
+            c.execute("UPDATE users SET perms = 0 WHERE id = ?1", [bob])?;
+            courses::open_project(c, bob, "spanish")?;
+            courses::open_project(c, ann, mine)?;
+            courses::open_project(c, ann, theirs)?;
+            let token = crate::share::invite(c, theirs, "for Bob", now())?;
+            let share = crate::share::by_token(c, &token)?.expect("the link just made");
+            assert!(matches!(crate::share::claim(c, &share, bob, now())?, crate::share::Claim::Ok));
+            assert!(crate::share::can_open(c, bob, theirs)?);
+            Ok(())
+        })
+        .unwrap();
+    let agent: ureq::Agent = ureq::Agent::config_builder().http_status_as_error(false).max_redirects(0).build().into();
+    // The status, the body, and the Content-Disposition and Location headers.
+    let get = |path: &str, cookie: &str| {
+        let mut r = agent.get(&format!("{base}{path}")).header("cookie", cookie).call().unwrap();
+        let header = |name: &str| r.headers().get(name).map(|v| v.to_str().unwrap().to_string()).unwrap_or_default();
+        let (disposition, location) = (header("content-disposition"), header("location"));
+        (r.status().as_u16(), r.body_mut().read_to_string().unwrap(), disposition, location)
+    };
+    // The file as a download, named after the course, the version first.
+    let download = |id: &str, cookie: &str| {
+        let (status, body, disposition, _) = get(&format!("/courses/{id}/export.json"), cookie);
+        assert_eq!((status, disposition), (200, format!("attachment; filename=\"{id}.json\"")), "{id}");
+        assert!(body.starts_with("{\n  \"version\": \"1.0\",\n  \""), "{id}: the version comes first, pretty: {:?}", body.chars().take(80).collect::<String>());
+        let value: serde_json::Value = serde_json::from_str(&body).unwrap();
+        assert_eq!(value["version"], "1.0", "{id}");
+        value
+    };
+    // Every file as it is stored: JSON as its value, anything else as its text.
+    let holds = |value: &serde_json::Value, files: &[CourseFile], id: &str| {
+        assert_eq!(value.as_object().unwrap().len(), files.len() + 1, "{id}: one entry a file, and the version");
+        for f in files {
+            let want = serde_json::from_str(&f.content).unwrap_or_else(|_| serde_json::Value::String(f.content.clone()));
+            assert_eq!(value[&f.path], want, "{id}: {}", f.path);
+        }
+    };
+
+    // A built-in course, by an account with no permissions: every file of its folder.
+    let folder = state.courses.builtin_files("spanish").unwrap().unwrap();
+    assert!(folder.len() > 2 && folder.iter().any(|f| f.path == MANIFEST_FILE) && folder.iter().any(|f| f.path.starts_with("lessons/")));
+    holds(&download("spanish", &bob_c), &folder, "spanish");
+    // One's own, as before.
+    let stored = state.db.with(|c| courses::load_files(c, mine)).unwrap();
+    let value = download(mine, &ann_c);
+    holds(&value, &stored, mine);
+    // Nothing of the account is in it, and no entry but the files.
+    assert!(!value.to_string().contains("ann@example.org"));
+    // A picture is not JSON: it goes in as text. And a course that does not load still downloads.
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0h1v1z"/></svg>"#;
+    state
+        .db
+        .with(|c| {
+            courses::write_file(c, mine, "pictures/dot.svg", svg)?;
+            courses::write_file(c, mine, "lessons/broken.json", r#"{"not": "a lesson"}"#)?;
+            c.execute("UPDATE courses SET error = 'does not load' WHERE id = ?1", [mine])
+        })
+        .unwrap();
+    let value = download(mine, &ann_c);
+    assert_eq!(value["pictures/dot.svg"], svg);
+    assert_eq!(value["lessons/broken.json"], json!({"not": "a lesson"}));
+    holds(&value, &state.db.with(|c| courses::load_files(c, mine)).unwrap(), mine);
+    state
+        .db
+        .with(|c| {
+            courses::delete_file(c, mine, "lessons/broken.json")?;
+            c.execute("UPDATE courses SET error = NULL WHERE id = ?1", [mine])
+        })
+        .unwrap();
+
+    // Another account's course is not found, shared with the account or not.
+    for id in [mine, theirs] {
+        let (status, body, ..) = get(&format!("/courses/{id}/export.json"), &bob_c);
+        assert_eq!(status, 404, "{id}");
+        assert!(!body.contains("\"version\""), "{id}: {body}");
+    }
+    // Signed out: no file either.
+    assert_ne!(get("/courses/spanish/export.json", "").0, 200);
+
+    // The settings dialog offers it where the course can be copied, Create courses or not; not on a shared course.
+    state.db.with(|c| courses::open_project(c, bob, theirs)).unwrap();
+    let link = |id: &str| format!(r#"href="/courses/{id}/export.json""#);
+    let page = get("/courses", &bob_c).1;
+    assert!(page.contains(r#"data-course-id="theirs-abc123""#), "the shared course is on Bob's list: {page}");
+    assert!(page.contains(&link("spanish")) && page.contains(r#"data-testid="courses-download""#), "{page}");
+    assert!(!page.contains(&link(theirs)) && !page.contains(r#"data-testid="courses-copy""#), "{page}");
+    let page = get("/courses", &ann_c).1;
+    assert!(page.contains(&link(mine)) && page.contains(&link(theirs)) && page.contains(r#"data-testid="courses-copy""#), "{page}");
+
+    // Still being written, or stopped half way: not downloaded, and the course list says why.
+    for state_name in ["generating", "failed"] {
+        state.db.with(|c| c.execute("UPDATE courses SET state = ?2 WHERE id = ?1", [theirs, state_name])).unwrap();
+        let (status, _, disposition, location) = get(&format!("/courses/{theirs}/export.json"), &ann_c);
+        assert_eq!((status, location.as_str(), disposition.as_str()), (303, "/courses?notice=copy-not-ready", ""), "{state_name}");
+    }
+    let page = get("/courses?notice=copy-not-ready", &ann_c).1;
+    assert!(page.contains(&crate::t("courses.picker.copy_not_ready")) && !page.contains(&link(theirs)), "{page}");
+}
