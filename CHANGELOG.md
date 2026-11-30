@@ -4,7 +4,13 @@ What changed in each release, for the person running the server. Newest
 first. Each release's GitHub notes are its section here. How version
 numbers work is in the README, "Versions".
 
-## Unreleased
+## 0.7.0 (2026-11-30)
+
+Courses move between servers as a file, and every dependency is up to date.
+
+**Nothing to back up for this one.** The database, the settings in
+`/etc/skrongle/env` and the systemd unit are the same as in 0.6.0, so
+`update.sh 0.6.0` goes back without taking anything with it.
 
 - **A course can move to another server as a file.** *Download* is now in
   the settings of every course you can copy, built-in ones too, and gives one
@@ -15,6 +21,9 @@ numbers work is in the README, "Versions".
   nothing is made and the page says why.
 - A course that is still being written, or whose writing stopped half way,
   no longer downloads; the course list says so.
+- The Rust crates (SQLite among them) and the two third-party scripts for
+  music notation and geometry are at their latest versions. Nothing looks
+  different.
 
 ## 0.6.0 (2026-11-30)
 
