@@ -106,10 +106,33 @@ async fn store_copy_as(
 ) -> Result<Result<String, NoRoom>, AppError> {
     let id = courses::new_course_id(title);
     let files = courses::copied_files(files, &id, title).map_err(AppError::Internal)?;
+    let then = match translation {
+        Some((job, plan)) => Then::Translate { job, plan },
+        None => Then::Build,
+    };
+    Ok(store_new(state, user_id, &id, title, files, then).await?.map(|()| id))
+}
+
+/// What `store_new` does with the course it stored.
+pub(super) enum Then {
+    /// Build it once the database is free (#84): Copy, the MCP tool.
+    Build,
+    /// Hand it to translation job `job` with its `plan`; the job builds it.
+    Translate { job: String, plan: String },
+    /// It was built before anything was stored (a course added from a file,
+    /// #252): record that build in the same call as the write.
+    Record(courses::Checked),
+}
+
+/// Store `files`, whose manifest already says `id` and `title`
+/// (`courses::copied_files`), as a new private course of account `user_id`'s,
+/// within the course limits: one `Db::call` that checks the room, makes the
+/// course and does what `then` says, or stores nothing and names the limit.
+pub(super) async fn store_new(state: &AppState, user_id: i64, id: &str, title: &str, files: Vec<CourseFile>, then: Then) -> Result<Result<(), NoRoom>, AppError> {
     let size = courses::size_of(&files);
     let limits = state.courses.limits();
-    let (uid, cid, t) = (user_id, id.clone(), title.to_string());
-    let translating = translation.is_some();
+    let (uid, cid, t) = (user_id, id.to_string(), title.to_string());
+    let registry = Arc::clone(&state.courses);
     let stored = state
         .db
         .call(move |c| {
@@ -125,22 +148,28 @@ async fn store_copy_as(
                 return Ok(Err(NoRoom { key, text: p.text }));
             }
             courses::create_course(c, uid, &cid, &t, &files)?;
-            if let Some((job, plan)) = &translation {
-                courses::start_translation(c, &cid, job, plan)?;
-            }
-            Ok(Ok(files))
+            Ok(Ok(match then {
+                Then::Build => Some(files),
+                Then::Translate { job, plan } => {
+                    courses::start_translation(c, &cid, &job, &plan)?;
+                    None
+                }
+                Then::Record(checked) => {
+                    courses::record(c, &registry, &cid, &courses::version_of(&files), checked)?;
+                    None
+                }
+            }))
         })
         .await?;
-    let files = match stored {
-        Ok(files) => files,
-        Err(no) => return Ok(Err(no)),
-    };
-    // A plain copy is built once the database is free (#84); a translation
-    // is built by its job.
-    if !translating {
-        built(state, &id, files).await?;
+    match stored {
+        // A plain copy is built once the database is free (#84).
+        Ok(Some(files)) => {
+            built(state, id, files).await?;
+            Ok(Ok(()))
+        }
+        Ok(None) => Ok(Ok(())),
+        Err(no) => Ok(Err(no)),
     }
-    Ok(Ok(id))
 }
 
 /// POST /courses/{id}/copy: "Copy" on a course card (#629). A new private

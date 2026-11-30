@@ -1799,6 +1799,26 @@ courses:
     copy_too_big: "这门课程太大，无法复制：一门课程最多只能占用 {max}。"
     copy_no_room: "没有空间放副本：一个账户的所有课程加起来最多只能占用 {max}。请删除一门不再需要的课程。"
     dev_reset: 开发用户已重置。
+  import:
+    title: "从文件添加课程"
+    lead: "选择一个课程文件：在本服务器或其他服务器上下载课程时得到的那一个文件。文件最大 {max}。它会成为你自己的一门新课程，学习进度不会随之带来。"
+    file: "课程文件"
+    button: "添加课程"
+    added: "已从文件添加。"
+    empty: "请先选择文件。"
+    no_file: "没有收到文件。请选择文件后重试。"
+    cut_off: "文件没有完整送达。请重试。"
+    too_big: "该文件超过 {max}。"
+    not_course_file: "这不是课程文件。"
+    not_json: "这不是课程文件。{why}"
+    no_version: "这不是课程文件：它没有“version”。"
+    version: "此文件由更新版本的应用生成（文件版本“{version}”，本服务器读取“{known}”）。请先更新本服务器，再重新添加该文件。"
+    not_a_file: "文件中的“{path}”既不是课，也不是图片。"
+    duplicate: "文件中“{path}”出现了两次。"
+    course_too_big: "此文件中的课程太大：一门课程最多只能占用 {max}。"
+    no_room: "没有空间放这门课程：一个账户的所有课程加起来最多只能占用 {max}。请删除一门不再需要的课程。"
+    no_manifest: "该课程文件没有 course.json。"
+    not_loaded: "课程未添加。它无法加载：{why}"
   editor:
     title: "编辑：{title}"
     crumb_courses: 课程

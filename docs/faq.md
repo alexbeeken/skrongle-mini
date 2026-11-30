@@ -42,6 +42,12 @@ Only the people you share it with: **Share** on the course page makes an
 invitation link, which you pass on; whoever opens it first is in. They learn from it read-only, with their own progress. See
 [Share a course](making-courses#share-a-course).
 
+**How do I move a course to another server?**
+Download the course from its page, carry the file over, and on the other
+server use *Add a course from a file* on **Courses**. It makes a new course
+there; your progress stays where it was. See
+[Move a course to another server](making-courses#move-a-course-to-another-server).
+
 **Why is there no Share button on my course?**
 Your account does not have the **Share courses** permission; the server's
 owner or a superuser can turn it on for you on Manage Users. Links you made before keep

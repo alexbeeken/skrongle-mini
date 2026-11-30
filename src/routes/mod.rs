@@ -253,6 +253,8 @@ pub fn router(state: Arc<AppState>) -> Router {
         .route("/api/review-quiet", post(courses::review_quiet))
         .route("/courses/{id}/lessons", big(post(courses::save_lessons)))
         .route("/courses/{id}/export.json", get(courses::export))
+        // Takes up to `courses::MAX_IMPORT_BYTES`: the handler reads the body itself, one upload at a time (#252).
+        .route("/courses/import", post(courses::import))
         .route("/courses/{id}/settings", post(courses::set_settings))
         .route("/courses/{id}/stat/{metric}", get(courses::stat_detail))
         .route("/courses/{id}/placement", get(courses::placement).post(courses::mark_placement))

@@ -953,6 +953,53 @@ reason and **Resume translation**, which opens the same dialog without the
 language and translates the files not done yet. Keeping the copy in step
 with its original is up to the learner.
 
+### Adding a course from a file
+
+**Add a course from a file** (#252) is the second card under *Make your
+own* on `/courses`: one file field and one button, a plain
+`multipart/form-data` form to `POST /courses/import`
+(`routes/courses/import.rs`), so it works without script. The file is a
+course's download: one JSON object with `"version": "1.0"` and every file
+of the course by its path. It makes a new private course of the account's
+own with a new id and the file's title, and opens it in the editor with the
+notice *Added from a file.* Nothing links the two courses afterwards, the
+same file twice makes two courses, and no progress, account or setting is
+in the file. This is how a course moves from one server to another.
+
+The file may be up to 25 MB (`MAX_IMPORT_BYTES`; the card says so). The
+handler reads the body itself, without axum's `multipart` feature: one
+import at a time on the whole server (a second one waits), the lock taken
+before the body is read, so two uploads are never in memory together. The
+JSON is walked entry by entry, never held as one tree: one file at a time
+is parsed, and only as far as a course file may be large. `version` may
+stand anywhere in the object; without one the file is *not a course file*,
+and with another value it *was made by a newer version of the app*. Every
+other key is a path: an object is that file's JSON (stored pretty-printed),
+a string is the file's text as it is (a picture), anything else is refused.
+Each file passes `check_file`, as a save in the editor does (an allowed
+path, so nothing outside the course; the file size; pictures are SVG); more
+than `MAX_FILES` files, a path twice and a course over the course limit are
+refused while the file is read. Then the whole course is built
+(`courses::check`) before anything is stored: a course that would not load
+makes nothing and the page gives the editor's reason. Storing is one
+`Db::call` (`store_new` in `routes/courses/create.rs`, which Copy shares):
+the course count, the account's bytes, the course, and the build recorded.
+
+A refusal is the Courses page with the reason as its notice and the form
+still there; the course count is the list's own notice
+(`course-count-<n>`). The route needs the **Create courses** permission
+(403 without, and no card) and counts as a course write
+(`COURSE_WRITES_PER_USER`).
+
+An added course is somebody else's content and gets no trust a hand-made
+one does not get. Its lesson text is Markdown with raw HTML shown as text
+(`content::render_markdown`). Its pictures are SVG text and are never put
+into a page: lesson text shows one as `<img src="pictures/…">`, where a
+browser runs no script, and `/pictures/{name}` serves it as
+`image/svg+xml` with `Content-Security-Policy: default-src 'none';
+style-src 'unsafe-inline'; img-src data:` and `nosniff`, so opened by its
+address it runs none either.
+
 ## A course's settings
 
 **A course's settings** (#565, #574, #587): the **level** to start at (a
@@ -1994,8 +2041,8 @@ invitation link; its links keep working and it can remove them
   Users. Invitation links, temporary passwords, two-factor off, Make owner,
   the AI keys and "Hide AI features" stay the owner's.
 - **Create courses** is asked for (#143): without it the course list offers
-  no Create a course, Copy or Copy and translate, and their three routes
-  answer 403 (see [Your own courses](#your-own-courses)).
+  no Create a course, Copy, Copy and translate or Add a course from a file,
+  and their routes answer 403 (see [Your own courses](#your-own-courses)).
 - **Who may edit whom**: an owner or a superuser sets the permissions of any
   account that is not an owner, except, for a superuser, their own. Rows
   that cannot be edited have no **Permissions** button, and the route

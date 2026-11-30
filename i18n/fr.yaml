@@ -1799,6 +1799,26 @@ courses:
     copy_too_big: "Ce cours est trop gros pour être copié : un cours peut occuper au plus {max}."
     copy_no_room: "Pas de place pour une copie : tous les cours d’un compte ensemble peuvent occuper au plus {max}. Supprimez un cours dont vous n’avez plus besoin."
     dev_reset: Réinitialisation de l'utilisateur de développement.
+  import:
+    title: "Ajouter un cours depuis un fichier"
+    lead: "Choisissez un fichier de cours : le fichier unique obtenu en téléchargeant un cours, sur ce serveur ou sur un autre. Il peut faire jusqu’à {max}. Il devient un nouveau cours à vous ; la progression ne suit pas."
+    file: "Fichier de cours"
+    button: "Ajouter le cours"
+    added: "Ajouté depuis un fichier."
+    empty: "Choisissez d’abord un fichier."
+    no_file: "Aucun fichier n’est arrivé. Choisissez un fichier et réessayez."
+    cut_off: "Le fichier n’est pas arrivé en entier. Réessayez."
+    too_big: "Ce fichier dépasse {max}."
+    not_course_file: "Ce n’est pas un fichier de cours."
+    not_json: "Ce n’est pas un fichier de cours. {why}"
+    no_version: "Ce n’est pas un fichier de cours : il n’a pas de « version »."
+    version: "Ce fichier vient d’une version plus récente de l’application (version du fichier « {version} » ; ce serveur lit « {known} »). Mettez ce serveur à jour, puis ajoutez le fichier à nouveau."
+    not_a_file: "« {path} » dans le fichier n’est ni une leçon ni une image."
+    duplicate: "Le fichier contient « {path} » deux fois."
+    course_too_big: "Le cours de ce fichier est trop gros : un cours peut occuper au plus {max}."
+    no_room: "Pas de place pour ce cours : tous les cours d’un compte ensemble peuvent occuper au plus {max}. Supprimez un cours dont vous n’avez plus besoin."
+    no_manifest: "Ce fichier de cours n’a pas de course.json."
+    not_loaded: "Le cours n’a pas été ajouté. Il ne se charge pas : {why}"
   editor:
     title: "Modifier : {title}"
     crumb_courses: Cours

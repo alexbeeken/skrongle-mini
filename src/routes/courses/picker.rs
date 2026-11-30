@@ -409,6 +409,7 @@ pub(super) fn editor_notice(key: &str, undo: Option<&UndoView>, error: Option<&s
         "share-removed" => crate::t("courses.share.removed_notice"),
         "share-not-on-list" => crate::t("courses.share.not_on_list"),
         "too-many-writes" => too_many_writes_text(),
+        "imported" => crate::t("courses.import.added"),
         _ => return None,
     })
 }
