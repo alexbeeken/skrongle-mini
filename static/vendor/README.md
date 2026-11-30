@@ -5,8 +5,8 @@ from `/static/vendor/`. The i18n scan skips this folder.
 
 | File | Package | Licence |
 | --- | --- | --- |
-| `abcjs-basic-min.js` | abcjs 6.7.1 (`dist/abcjs-basic-min.js` on npm), draws ABC music notation as SVG | MIT, `abcjs-LICENSE.md` |
-| `jsxgraphcore.js` | JSXGraph 1.14.2 (`distrib/jsxgraphcore.js` on npm), interactive geometry for the maths question types (`static/measure.js`) | MIT or LGPL 3, `jsxgraph-LICENSE.MIT` |
+| `abcjs-basic-min.js` | abcjs 6.7.3 (`dist/abcjs-basic-min.js` on npm), draws ABC music notation as SVG | MIT, `abcjs-LICENSE.md` |
+| `jsxgraphcore.js` | JSXGraph 1.14.3 (`distrib/jsxgraphcore.js` on npm), interactive geometry for the maths question types (`static/measure.js`) | MIT or LGPL 3, `jsxgraph-LICENSE.MIT` |
 
 To update abcjs: download the package tarball from npm
 (`https://registry.npmjs.org/abcjs/-/abcjs-<version>.tgz`), copy

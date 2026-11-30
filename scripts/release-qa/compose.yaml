@@ -137,7 +137,7 @@ x-simulator-env: &simulator-env
 # is the architecture under test. Node and the specs run natively.
 x-e2e-runner: &e2e-runner
   profiles: [e2e]
-  image: mcr.microsoft.com/playwright:v1.64.1-noble
+  image: mcr.microsoft.com/playwright:v1.65.1-noble
   init: true
   entrypoint: ["bash", "/e2e-run.sh"]
 
