@@ -1622,6 +1622,7 @@ guide:
       other: "✦ 收集到新词条："
     finish_stage: "完成本课"
     next: 下一步
+    show_next: "显示下一段"
     check_failed: "无法检查你的答案（{error}）。请重试。"
 
 tutor:

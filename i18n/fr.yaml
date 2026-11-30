@@ -1622,6 +1622,7 @@ guide:
       other: "✦ Nouveaux termes collectés :"
     finish_stage: "Terminer la leçon"
     next: "Suivant"
+    show_next: "Afficher la suite"
     check_failed: "Impossible de vérifier votre réponse ({error}). Réessayez."
 
 tutor:

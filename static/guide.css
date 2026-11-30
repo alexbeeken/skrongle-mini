@@ -20,3 +20,6 @@
   .locked-row { grid-template-columns: 2.4rem minmax(0, 1fr); }
   .locked-row .locked-preview { grid-column: 2; }
 }
+
+.step .prose > .waiting { visibility: hidden; }
+.step.revealing { cursor: pointer; }

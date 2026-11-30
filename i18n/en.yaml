@@ -1625,6 +1625,7 @@ guide:
       other: "✦ New terms collected:"
     finish_stage: "Finish lesson"
     next: Next
+    show_next: "Show next"
     check_failed: "Could not check your answer ({error}). Please try again."
 
 tutor:
