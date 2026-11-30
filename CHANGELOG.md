@@ -4,7 +4,9 @@ What changed in each release, for the person running the server. Newest
 first. Each release's GitHub notes are its section here. How version
 numbers work is in the README, "Versions".
 
-## Unreleased
+## 0.6.0 (2026-11-30)
+
+A course home that says what to do next, three clearer names and one bar at the top.
 
 **This release changes the database** (schema v9 to v10) on its first
 start. Going back works with `update.sh 0.5.0`, which takes the database
