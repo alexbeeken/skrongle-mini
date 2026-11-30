@@ -86,6 +86,10 @@
     var blocks = blocksOf(s);
     var k = parseInt(s.dataset.shown, 10);
     blocks[k].classList.remove("waiting");
+    // The revealed block drops into place (#325); offsetWidth restarts the animation.
+    blocks.forEach(function (b) { b.classList.remove("is-new"); });
+    void blocks[k].offsetWidth;
+    blocks[k].classList.add("is-new");
     s.dataset.shown = k + 1;
     var live = s.querySelector(".sr-only");
     if (live) live.textContent = blocks[k].textContent;

@@ -23,3 +23,14 @@
 
 .step .prose > .waiting { visibility: hidden; }
 .step.revealing { cursor: pointer; }
+
+/* A revealed block drops in from above with one small bounce (#325). Only
+   transform and opacity move, so a slow phone does no layout work. */
+@keyframes para-drop {
+  0%   { opacity: 0; transform: translateY(-2.4rem) scale(.98); }
+  55%  { opacity: 1; transform: translateY(.35rem); }
+  78%  { transform: translateY(-.12rem); }
+  100% { transform: none; }
+}
+.step .prose > .is-new { animation: para-drop .52s cubic-bezier(.2,.7,.3,1) both; }
+@media (prefers-reduced-motion: reduce) { .step .prose > .is-new { animation: none; } }
