@@ -1589,6 +1589,7 @@ guide:
     best_result: melhor resultado
     concept: Conceito
     got_it: Entendi, próximo
+    one_paragraph: "Um parágrafo de cada vez"
     tip: Dica
     next: Próximo
     terms: Termos
@@ -1621,6 +1622,7 @@ guide:
       other: "✦ Novos termos coletados:"
     finish_stage: "Concluir lição"
     next: Próximo
+    show_next: "Mostrar o seguinte"
     check_failed: "Não foi possível verificar sua resposta ({error}). Tente de novo."
 
 tutor:

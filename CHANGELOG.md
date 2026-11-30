@@ -4,6 +4,12 @@ What changed in each release, for the person running the server. Newest
 first. Each release's GitHub notes are its section here. How version
 numbers work is in the README, "Versions".
 
+## Unreleased
+
+- **Study has a "One paragraph at a time" switch.** A card shows its first
+  paragraph, and each tap drops in the next. It is off until you turn it on,
+  and the browser remembers it.
+
 ## 0.6.0 (2026-11-30)
 
 A course home that says what to do next, three clearer names and one bar at the top.

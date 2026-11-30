@@ -40,9 +40,68 @@
     document.getElementById("stage-bar").style.width = (total ? (i / total) * 100 : 0) + "%";
     var s = steps[i];
     if (!s) return;
+    setupReveal(i);
     var focus = s.querySelector("input.fill:not([type=hidden])") || s.querySelector("[data-clock] [tabindex]") || s.querySelector("input[type=radio]") || s.querySelector("[data-continue]");
     if (focus) focus.focus();
     window.scrollTo(0, 0);
+  }
+
+  // "One paragraph at a time" (#324): with the switch on, a concept step with two or
+  // more blocks (direct children of .prose) shows one block per tap. data-shown counts
+  // the blocks on screen; data-blocks is their total. Other steps are unchanged.
+  function blocksOf(s) {
+    var prose = s.querySelector(".prose");
+    return prose ? Array.prototype.slice.call(prose.children) : [];
+  }
+  function waitingLeft(s) {
+    return !!s.dataset.blocks && parseInt(s.dataset.shown, 10) < parseInt(s.dataset.blocks, 10);
+  }
+  function endReveal(s) {
+    s.classList.remove("revealing");
+    var cont = s.querySelector("[data-continue]");
+    if (cont && cont.dataset.original !== undefined) cont.textContent = cont.dataset.original;
+  }
+  function setupReveal(i) {
+    var s = steps[i];
+    if (!s || s.dataset.kind !== "concept" || root.dataset.oneParagraph !== "true") return;
+    var blocks = blocksOf(s);
+    if (blocks.length < 2) return;
+    blocks.forEach(function (b, k) { if (k > 0) b.classList.add("waiting"); });
+    s.dataset.blocks = blocks.length;
+    s.dataset.shown = 1;
+    if (!s.querySelector(".sr-only")) {
+      var live = document.createElement("p");
+      live.className = "sr-only";
+      live.setAttribute("aria-live", "polite");
+      s.appendChild(live);
+    }
+    s.classList.add("revealing");
+    var cont = s.querySelector("[data-continue]");
+    if (cont) { cont.dataset.original = cont.textContent; cont.textContent = t('guide.js.show_next'); }
+  }
+  // Shows the next waiting block. Returns false when nothing was waiting.
+  function reveal(i) {
+    var s = steps[i];
+    if (!s || !waitingLeft(s)) return false;
+    var blocks = blocksOf(s);
+    var k = parseInt(s.dataset.shown, 10);
+    blocks[k].classList.remove("waiting");
+    // The revealed block drops into place (#325); offsetWidth restarts the animation.
+    blocks.forEach(function (b) { b.classList.remove("is-new"); });
+    void blocks[k].offsetWidth;
+    blocks[k].classList.add("is-new");
+    s.dataset.shown = k + 1;
+    var live = s.querySelector(".sr-only");
+    if (live) live.textContent = blocks[k].textContent;
+    if (k + 1 >= blocks.length) endReveal(s);
+    return true;
+  }
+  // The switch was turned off mid-step: show the rest at once.
+  function unreveal(s) {
+    if (!s || !s.dataset.blocks) return;
+    blocksOf(s).forEach(function (b) { b.classList.remove("waiting"); });
+    s.dataset.shown = s.dataset.blocks;
+    endReveal(s);
   }
 
   function finish(res) {
@@ -84,7 +143,16 @@
 
   steps.forEach(function (step, i) {
     var cont = step.querySelector("[data-continue]");
-    if (cont) cont.addEventListener("click", function () { complete(i, false); });
+    if (cont) cont.addEventListener("click", function () {
+      if (reveal(i)) return;
+      complete(i, false);
+    });
+    // A click on the step's text (not on a control, not while selecting text) reveals too.
+    step.addEventListener("click", function (ev) {
+      if (!waitingLeft(step) || ev.target.closest("button, a, .say, [data-say]")) return;
+      if (String(window.getSelection()) !== "") return;
+      reveal(i);
+    });
 
     step.querySelectorAll(".flashcard").forEach(function (card) {
       var flip = function () { card.classList.toggle("flipped"); };
@@ -157,6 +225,36 @@
 
   document.getElementById("btn-replay").addEventListener("click", function () {
     post("/api/guide/restart", { lesson_id: lessonId }).then(function () { window.location.reload(); });
+  });
+
+  // "One paragraph at a time": a switch on the HUD, remembered in the browser.
+  // It changes nothing on the page itself; the step code reads root.dataset.oneParagraph
+  // and listens for the "oneparagraph" event.
+  var oneSwitch = document.getElementById("one-paragraph");
+  function onePara() {
+    try { return localStorage.getItem("study:one-paragraph") === "1"; } catch (e) { return false; }
+  }
+  function setOnePara(on) {
+    root.dataset.oneParagraph = on ? "true" : "false";
+    oneSwitch.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  oneSwitch.addEventListener("click", function () {
+    var on = oneSwitch.getAttribute("aria-checked") !== "true";
+    try { localStorage.setItem("study:one-paragraph", on ? "1" : "0"); } catch (e) { /* private mode */ }
+    setOnePara(on);
+    root.dispatchEvent(new CustomEvent("oneparagraph"));
+  });
+  setOnePara(onePara());
+  // Turning it on changes nothing on the step on screen; turning it off shows the rest.
+  root.addEventListener("oneparagraph", function () {
+    if (root.dataset.oneParagraph !== "true") unreveal(steps[pos]);
+  });
+  // The right arrow reveals the next block; it never completes a step.
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key !== "ArrowRight") return;
+    var tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    reveal(pos);
   });
 
   if (pos >= total) pos = 0;

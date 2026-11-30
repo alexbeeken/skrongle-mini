@@ -37,7 +37,7 @@ vocabulary and history with it.
 
 | Mode | Where | What you do |
 |---|---|---|
-| **Study** | `/study` | Each lesson in small steps: cards, quick checks, flashcards, tips. Stars. |
+| **Study** | `/study` | Each lesson in small steps: cards, quick checks, flashcards, tips. Stars. A switch on each stage, *One paragraph at a time*, shows a card's text a paragraph per tap ([Features](features)). |
 | **Review** | `/review` | Five-minute phone sessions of short exercises along a path of lessons. The daily goal ring, day streak, a review mix and a 60-second lightning round. |
 | **Play** | `/play` | Games: Word Match, the conjugation drill, Numbers by ear, Date Dash, Flashcards. |
 | **Lessons** | `/lessons` | Read each lesson, pass its two-question reading check, then practise. Lessons, Practice, Listening, Map, Vocabulary, History, Mistakes. |

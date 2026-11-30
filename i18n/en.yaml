@@ -1592,6 +1592,7 @@ guide:
     best_result: best result
     concept: Concept
     got_it: Got it, next
+    one_paragraph: "One paragraph at a time"
     tip: Tip
     next: Next
     terms: Terms
@@ -1624,6 +1625,7 @@ guide:
       other: "✦ New terms collected:"
     finish_stage: "Finish lesson"
     next: Next
+    show_next: "Show next"
     check_failed: "Could not check your answer ({error}). Please try again."
 
 tutor:

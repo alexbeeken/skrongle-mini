@@ -1,0 +1,8 @@
+{
+  "id": "tc-one-paragraph",
+  "slug": "one-paragraph",
+  "title": "One paragraph at a time",
+  "unit": "edge",
+  "order": 190,
+  "content": "## Three blocks\n\nThe first block is a paragraph.\n\nThe second block is a paragraph too.\n\n- The third block is a list.\n- A list counts as one block.\n\n## One block\n\nThis card has a single block, so it never waits."
+}
