@@ -393,6 +393,12 @@ with the table, like any other change (the editor saves as you edit; see
   yet. Edits across many lessons still go through *Edit* in the Use AI box.
   *Download all files* (`/courses/{id}/export.json`) is one JSON
   object: `"version": "1.0"` first, then every file by its path.
+  The same file is behind the download icon in a course's settings dialog
+  on **Courses**, beside the copy icon, and there it works on built-in
+  courses too: every course that can be copied, with or without the Create
+  courses permission. A course shared with you, or one still being written
+  or stopped half way, is not downloaded. The file holds the course only,
+  nothing of anyone's progress.
 - **The lesson table.** Every course of your own (made by hand or with AI)
   that loads shows its lessons as a table on its page (`/courses/{id}`):
   number, name and delete, no file names (without JavaScript, an *Edit*

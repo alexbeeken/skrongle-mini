@@ -45,7 +45,8 @@ to have AI write the course, or close it to write the course yourself.
 The **Undo** and **Redo** icons under the table take back the last stretch
 of editing (or the last AI change) and put it back, up to ten steps.
 **Download all files**, at the bottom of the page, exports the course as one
-JSON file.
+JSON file. The download icon in a course's settings (the gear on **Courses**)
+gives the same file, for built-in courses too.
 
 The format: [How a course is built](course-structure), and every field in the
 [course format](course-format).

@@ -166,22 +166,16 @@ pub async fn delete(State(state): State<Arc<AppState>>, user: CurrentUser, Path(
 const EXPORT_VERSION: &str = "1.0";
 
 /// GET /courses/{id}/export.json  -> {"version": "1.0", path: content, …}
+/// A built-in course or one of the account's own, read as Copy reads it
+/// (`copy_source`, #330): anything else is a 404, and a course half written
+/// goes back to the course list with Copy's notice. No permission is asked:
+/// nothing is made on the server.
 pub async fn export(State(state): State<Arc<AppState>>, user: CurrentUser, Path(id): Path<String>) -> Result<Response, AppError> {
-    owned(&state, &user, &id).await?;
-    let cid = id.clone();
-    let files = state.db.call(move |c| courses::load_files(c, &cid)).await?;
-    let mut map = serde_json::Map::new();
-    for f in files {
-        let v = serde_json::from_str(&f.content).unwrap_or(serde_json::Value::String(f.content));
-        map.insert(f.path, v);
-    }
-    #[derive(serde::Serialize)]
-    struct Export {
-        version: &'static str,
-        #[serde(flatten)]
-        files: serde_json::Map<String, serde_json::Value>,
-    }
-    let body = serde_json::to_string_pretty(&Export { version: EXPORT_VERSION, files: map }).map_err(|e| AppError::Internal(e.to_string()))?;
+    let files = match copy_source(&state, &user, &id).await? {
+        Ok((files, _)) => files,
+        Err(notice) => return Ok(Redirect::to(&crate::url(&format!("/courses?notice={notice}"))).into_response()),
+    };
+    let body = export_body(files).map_err(|e| AppError::Internal(e.to_string()))?;
     Ok((
         [
             (header::CONTENT_TYPE, HeaderValue::from_static("application/json; charset=utf-8")),
@@ -193,6 +187,28 @@ pub async fn export(State(state): State<Arc<AppState>>, user: CurrentUser, Path(
         body,
     )
         .into_response())
+}
+
+/// The download's body: one pretty JSON object, the version first, then
+/// each file by its path, in path order: its JSON, or its text as a JSON
+/// string when it is not JSON (a picture). Written one file at a time and
+/// each file let go once written, so the box never holds a tree of the
+/// whole course beside its text (#330).
+fn export_body(mut files: Vec<CourseFile>) -> serde_json::Result<Vec<u8>> {
+    use serde::ser::{SerializeMap, Serializer};
+    files.sort_by(|a, b| a.path.cmp(&b.path));
+    let mut out = Vec::with_capacity(files.iter().map(|f| f.content.len()).sum::<usize>() + 64);
+    let mut ser = serde_json::Serializer::pretty(&mut out);
+    let mut map = ser.serialize_map(None)?;
+    map.serialize_entry("version", EXPORT_VERSION)?;
+    for f in files {
+        match serde_json::from_str::<serde_json::Value>(&f.content) {
+            Ok(v) => map.serialize_entry(&f.path, &v)?,
+            Err(_) => map.serialize_entry(&f.path, &f.content)?,
+        }
+    }
+    map.end()?;
+    Ok(out)
 }
 
 #[derive(Deserialize)]

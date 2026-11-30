@@ -61,8 +61,8 @@ pub async fn create(State(state): State<Arc<AppState>>, user: CurrentUser, Form(
 
 /// What a copy of course `id` is made from (#629): its files and title, or
 /// the course list's notice key saying why it cannot be copied now. A
-/// built-in course or one of the user's own; anything else is a 404.
-async fn copy_source(state: &AppState, user: &CurrentUser, id: &str) -> Result<Result<(Vec<CourseFile>, String), &'static str>, AppError> {
+/// built-in course or one of the user's own, else a 404. Download reads through it too (#330).
+pub(super) async fn copy_source(state: &AppState, user: &CurrentUser, id: &str) -> Result<Result<(Vec<CourseFile>, String), &'static str>, AppError> {
     if let Some(title) = state.courses.builtin_by_id(id).map(|c| c.title().to_string()) {
         let (registry, cid) = (Arc::clone(&state.courses), id.to_string());
         let read = tokio::task::spawn_blocking(move || registry.builtin_files(&cid)).await.map_err(|e| AppError::Internal(e.to_string()))?;

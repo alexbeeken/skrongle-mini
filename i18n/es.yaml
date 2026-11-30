@@ -1794,6 +1794,7 @@ courses:
     course_count: "Una cuenta puede tener como máximo {max} cursos. Elimina un curso que ya no necesites para crear otro."
     deleted_notice: Curso eliminado.
     copy_tip: "Crear una copia de este curso."
+    download_tip: "Descargar este curso como un solo archivo."
     copy_title: "Copia de {title}"
     copy_not_ready: "Un curso se puede copiar cuando ya está escrito."
     copy_too_big: "Este curso es demasiado grande para copiarlo: un curso puede ocupar como máximo {max}."

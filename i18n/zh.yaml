@@ -1793,6 +1793,7 @@ courses:
     course_count: "一个账户最多可拥有 {max} 门课程。删除不再需要的课程后，才能再创建新课程。"
     deleted_notice: 课程已删除。
     copy_tip: "创建这门课程的副本。"
+    download_tip: "将这门课程下载为一个文件。"
     copy_title: "{title} 的副本"
     copy_not_ready: "课程写好后才能复制。"
     copy_too_big: "这门课程太大，无法复制：一门课程最多只能占用 {max}。"

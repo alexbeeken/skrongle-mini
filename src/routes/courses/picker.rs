@@ -79,6 +79,11 @@ pub struct CourseSettings {
     /// A copy icon at the top right (#629): on the course list, for a course
     /// the learner may copy (`CourseCard::copyable`). Not on the home page.
     pub copyable: bool,
+    /// A download icon in the same corner (#330): the course as one file
+    /// (`/courses/{id}/export.json`), for a course that can be copied
+    /// (`CourseCard::copyable`). Unlike the copy icon it does not ask for
+    /// the Create courses permission: a download makes nothing here.
+    pub downloadable: bool,
     /// A pencil icon beside it: the course editor, for a course of the
     /// learner's own (`CourseCard::editable`). Not on the home page.
     pub editable: bool,
@@ -143,6 +148,7 @@ fn settings_view_with(pr: &courses::ProjectRow, title: &str, levels: Vec<super::
         levels,
         placement,
         copyable: false,
+        downloadable: false,
         editable: false,
         translate: false,
         meanings_lang: String::new(),
@@ -447,6 +453,7 @@ pub(super) async fn picker_page(state: &AppState, user: CurrentUser, notice: Opt
     let with_wizard = |mut st: CourseSettings, mut c: CourseCard| {
         st.start = true;
         st.copyable = c.copyable && can_create;
+        st.downloadable = c.copyable;
         st.editable = c.editable;
         translate(&mut st, &c);
         c.settings = Some(st);
@@ -483,6 +490,7 @@ pub(super) async fn picker_page(state: &AppState, user: CurrentUser, notice: Opt
         }
         c.is_active = user.course_id.as_deref() == Some(pr.course_id.as_str());
         settings.copyable = c.copyable && can_create;
+        settings.downloadable = c.copyable;
         settings.editable = c.editable;
         translate(&mut settings, &c);
         c.settings = Some(settings);
