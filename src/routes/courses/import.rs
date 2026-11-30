@@ -44,8 +44,8 @@ const DRAIN_BYTES: usize = 4 * MAX_IMPORT_BYTES;
 /// timeout (`server.rs`) only ends a body that sends nothing at all.
 const UPLOAD_TIME: std::time::Duration = std::time::Duration::from_secs(600);
 
-/// The download's format version this build reads (`export` writes it).
-const FILE_VERSION: &str = "1.0";
+/// The download's format version this build reads: the one `export` writes.
+const FILE_VERSION: &str = super::files::EXPORT_VERSION;
 
 /// One import at a time on the whole box: held from before the body is
 /// read until the course is stored, so two uploads are never in memory

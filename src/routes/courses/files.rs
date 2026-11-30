@@ -163,7 +163,7 @@ pub async fn delete(State(state): State<Arc<AppState>>, user: CurrentUser, Path(
 }
 
 /// The download's format version; the files sit beside it, by path.
-const EXPORT_VERSION: &str = "1.0";
+pub(super) const EXPORT_VERSION: &str = "1.0";
 
 /// GET /courses/{id}/export.json  -> {"version": "1.0", path: content, …}
 /// A built-in course or one of the account's own, read as Copy reads it
