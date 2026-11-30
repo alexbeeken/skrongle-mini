@@ -11,6 +11,7 @@
       <h1>{{ lesson.title }}</h1>
     </div>
     <div class="stage-hud">
+      <button type="button" class="switch" role="switch" aria-checked="false" id="one-paragraph" data-testid="stage-one-paragraph"><span class="switch-knob" aria-hidden="true"></span>{{ crate::t("guide.play.one_paragraph") }}</button>
       {% if best_stars > 0 %}<span class="stars" title="{{ crate::t("guide.play.best_result") }}">{% if best_stars >= 1 %}★{% else %}☆{% endif %}{% if best_stars >= 2 %}★{% else %}☆{% endif %}{% if best_stars >= 3 %}★{% else %}☆{% endif %}</span>{% endif %}
       <span class="hud-step"><span id="hud-pos">{{ start_step + 1 }}</span> / {{ steps.len() }}</span>
     </div>

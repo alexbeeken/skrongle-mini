@@ -159,6 +159,25 @@
     post("/api/guide/restart", { lesson_id: lessonId }).then(function () { window.location.reload(); });
   });
 
+  // "One paragraph at a time": a switch on the HUD, remembered in the browser.
+  // It changes nothing on the page itself; the step code reads root.dataset.oneParagraph
+  // and listens for the "oneparagraph" event.
+  var oneSwitch = document.getElementById("one-paragraph");
+  function onePara() {
+    try { return localStorage.getItem("study:one-paragraph") === "1"; } catch (e) { return false; }
+  }
+  function setOnePara(on) {
+    root.dataset.oneParagraph = on ? "true" : "false";
+    oneSwitch.setAttribute("aria-checked", on ? "true" : "false");
+  }
+  oneSwitch.addEventListener("click", function () {
+    var on = oneSwitch.getAttribute("aria-checked") !== "true";
+    try { localStorage.setItem("study:one-paragraph", on ? "1" : "0"); } catch (e) { /* private mode */ }
+    setOnePara(on);
+    root.dispatchEvent(new CustomEvent("oneparagraph"));
+  });
+  setOnePara(onePara());
+
   if (pos >= total) pos = 0;
   show(pos);
 })();

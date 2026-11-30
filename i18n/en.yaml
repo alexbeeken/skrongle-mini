@@ -1592,6 +1592,7 @@ guide:
     best_result: best result
     concept: Concept
     got_it: Got it, next
+    one_paragraph: "One paragraph at a time"
     tip: Tip
     next: Next
     terms: Terms
