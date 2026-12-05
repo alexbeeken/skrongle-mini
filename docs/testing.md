@@ -657,6 +657,21 @@ start). These are figures from a fast laptop; a CI runner several times
 slower would still be well under 600 s, but could pass a short wait such as
 20 s, so the `aDELAY` for the CI entry should leave room for that.
 
+### Classroom box script
+
+`scripts/classroom-check.sh` (CI, in the `cargo test` job; no root, no
+Docker) runs `deploy/classroom-install.sh --dry-run <dir>`, which writes
+every file under `<dir>` and runs nothing else. It checks the Wi-Fi, name
+server and unit files, that `SKRONGLE_PUBLIC_URL` is set once, that
+`/etc/network/interfaces` loses only `wlan0`, that the redirect program
+answers any request with a 302 to `/login`, `--undo`, the way back (the
+fallback and the card file, with stand-ins for systemctl and the undo, and
+that it cannot loop), the refusals (wlan0 set up another way, `--join`
+after setup A, non-ASCII or too long names and passwords); and runs `shellcheck`, `dnsmasq --test` and `systemd-analyze
+verify` where they are installed. It cannot show that the radio starts as an
+access point, how many devices join it, or that a phone opens the page by
+itself: those take a real Pi Zero 2 W.
+
 ## Panic check, file size lint and Pi budget
 
 Three tripwires run in CI and compare with a committed baseline, so raising
