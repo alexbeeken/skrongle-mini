@@ -4,6 +4,15 @@ What changed in each release, for the person running the server. Newest
 first. Each release's GitHub notes are its section here. How version
 numbers work is in the README, "Versions".
 
+## Unreleased
+
+- Dependencies are at their latest versions again: the HTTP client that
+  talks to the AI providers (ureq 3.6), the geometry script (JSXGraph 1.14.4)
+  and a handful of small crates. Nothing looks or works differently. The
+  server still encrypts those connections with the same library (ring);
+  ureq's new default, aws-lc-rs, is left out because it is C code that would
+  make the build and the binary bigger.
+
 ## 0.7.0 (2026-11-30)
 
 Courses move between servers as a file, and every dependency is up to date.

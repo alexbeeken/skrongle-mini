@@ -1214,8 +1214,15 @@ pub fn parse_json(text: &str) -> Result<serde_json::Value, String> {
 /// public base URL bounce the request (and the key) to an internal address.
 /// Error statuses come back as responses, so `send` can read the provider's
 /// own message (a quota, a bad model name) instead of only the code.
+///
+/// TLS is rustls with ring, named here because ureq is built without a
+/// provider of its own (Cargo.toml says why). rustls marks ring deprecated
+/// for having no post-quantum key exchange; it is still maintained.
+#[allow(deprecated)]
 fn agent(timeout: Duration) -> ureq::Agent {
-    ureq::Agent::config_builder().timeout_global(Some(timeout)).max_redirects(0).http_status_as_error(false).build().into()
+    static RING: std::sync::LazyLock<std::sync::Arc<rustls::crypto::CryptoProvider>> = std::sync::LazyLock::new(|| std::sync::Arc::new(rustls::crypto::ring::default_provider()));
+    let tls = ureq::tls::TlsConfig::builder().unversioned_rustls_crypto_provider(RING.clone()).build();
+    ureq::Agent::config_builder().tls_config(tls).timeout_global(Some(timeout)).max_redirects(0).http_status_as_error(false).build().into()
 }
 
 // ---------- custom base URLs (SSRF) ----------
